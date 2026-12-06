@@ -1,7 +1,4 @@
-const VERSION = 'cdh-btt-pwa-v8-push';
-const CLOUDFLARE_TOKEN = 'aefb84cd8fa546bda853ceec721b8746';
-const CLOUDFLARE_SNIPPET = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CLOUDFLARE_TOKEN}"}'></script><!-- End Cloudflare Web Analytics -->`;
-const VISIT_COUNTER_SNIPPET = `<script src="${new URL("assets/visit-counter.js?v=20260913-1", self.registration.scope).pathname}" defer></script>`;
+const VERSION = 'cdh-btt-pwa-v9-privacy';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -12,8 +9,10 @@ self.addEventListener('push', event => {
   try { data = event.data?.json() || {}; } catch { /* Always show a visible notification. */ }
   const target = new URL(data.url || 'socios/', self.registration.scope);
   const url = target.origin === self.location.origin && target.pathname.startsWith('/socios/') ? target.href : new URL('socios/', self.registration.scope).href;
-  event.waitUntil(self.registration.showNotification(data.title || 'Casas de Haro BTT', {
-    body: data.body || 'Tienes novedades en el club.',
+  // Keep personal data and route/chat text off the device's lock screen,
+  // including notifications queued before this privacy update.
+  event.waitUntil(self.registration.showNotification('Casas de Haro BTT', {
+    body: 'Tienes novedades. Abre el área de socios para consultarlas.',
     icon: new URL('icon-192.png', self.registration.scope).href,
     badge: new URL('assets/icon-maskable-512.png', self.registration.scope).href,
     tag: data.tag || 'club-notice',
@@ -45,41 +44,18 @@ function isProductionPage(url) {
   return true;
 }
 
-async function withProductionEnhancements(request) {
-  const response = await fetch(request);
-  if (!response.ok) return response;
-
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('text/html')) return response;
-
-  let html = await response.text();
-
-  if (!html.includes(CLOUDFLARE_TOKEN) && html.includes('</body>')) {
-    html = html.replace('</body>', `${CLOUDFLARE_SNIPPET}\n</body>`);
-  }
-
-  if (!html.includes('visit-counter.js') && html.includes('</body>')) {
-    html = html.replace('</body>', `${VISIT_COUNTER_SNIPPET}\n</body>`);
-  }
-
-  const headers = new Headers(response.headers);
-  headers.delete('content-length');
-  headers.delete('content-encoding');
-
-  return new Response(html, {
-    status: response.status,
-    statusText: response.statusText,
-    headers
-  });
-}
-
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-
   const url = new URL(event.request.url);
 
+  // Stop retired metrics even when an older page remains open during upgrade.
+  if (['static.cloudflareinsights.com', 'cloudflareinsights.com', 'casas-de-haro-visitas.castillo-perona.workers.dev'].includes(url.hostname)) {
+    event.respondWith(Promise.resolve(new Response(null, { status: 204 })));
+    return;
+  }
+  if (event.request.method !== 'GET') return;
+
   if (event.request.mode === 'navigate' && isProductionPage(url)) {
-    event.respondWith(withProductionEnhancements(event.request));
+    event.respondWith(fetch(event.request, { cache: 'no-cache' }));
     return;
   }
 

@@ -56,6 +56,7 @@ export default function PushSettings({ profile, role }) {
     catch(e) { setMessage(e.message); } finally { setBusy(false); }
   };
   return <section className="push-settings" aria-label="Avisos en este dispositivo">
+    <p>Los avisos son opcionales y muestran un texto genérico, sin conversaciones ni nombres en la pantalla bloqueada. Para entregarlos guardamos la suscripción de este dispositivo y utilizamos el servicio push de tu navegador. Puedes desactivarlos aquí. <a href="/privacidad.html#avisos">Privacidad de los avisos</a>.</p>
     <div className="push-heading"><Bell size={23} /><div><strong>Avisos en tu móvil</strong><p>{sub ? 'Activados en este dispositivo, también con la app cerrada.' : 'Entérate de las novedades sin tener que abrir la app.'}</p></div></div>
     {support === 'install' ? <p>En iPhone o iPad, añade primero la web a la pantalla de inicio desde el menú Compartir. Abre ese icono y vuelve aquí para activar los avisos.</p> : support === 'unsupported' ? <p>Este navegador no permite notificaciones push. Abre la app en un navegador compatible y actualizado.</p> : <>
       <div className="push-choices">

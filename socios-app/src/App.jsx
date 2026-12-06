@@ -85,6 +85,7 @@ function AuthShell({ children }) {
         <Brand />
         <PreviewNotice />
         {children}
+        <p className="privacy-copy"><a href="/privacidad.html">Privacidad</a> · <a href="/cookies.html">Cookies y almacenamiento</a> · <a href="/aviso-legal.html">Aviso legal</a></p>
       </section>
     </main>
   );
@@ -161,8 +162,14 @@ function AuthForm({ mode, setMode, onDemo, onPending, onLiveSession }) {
         </label>
         <label>
           Contraseña
-          <span className="field"><KeyRound size={19} /><input required minLength={8} type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Mínimo 8 caracteres" /></span>
+          <span className="field"><KeyRound size={19} /><input required minLength={isRegister ? 12 : 8} maxLength={128} type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={isRegister ? 'Mínimo 12 caracteres' : 'Tu contraseña'} /></span>
         </label>
+        {isRegister && <div className="registration-privacy">
+          <strong>Antes de enviar tu solicitud</strong>
+          <p>Usaremos tu nombre y correo para tramitar el acceso y gestionar tu participación en el grupo ciclista. La base es atender tu solicitud y prestar el servicio del área de socios. Supabase proporciona la autenticación y la base de datos; Resend interviene en los avisos por correo.</p>
+          <p>Tu nombre y asistencia serán visibles para los miembros autorizados; los chats, para los inscritos en la salida, su organizador y los administradores. Puedes solicitar tus derechos en <a href="mailto:info@casasdeharobtt.es">info@casasdeharobtt.es</a>. Consulta el responsable, la conservación, los proveedores y las transferencias en la <a href="/privacidad.html">política de privacidad</a>.</p>
+          <p>El alta no autoriza la publicación de tu imagen ni activa notificaciones push: esos usos se gestionan por separado.</p>
+        </div>}
         {message && <p className="form-error">{message}</p>}
         <button className="primary-button" disabled={busy}>{busy ? 'Un momento…' : isRegister ? 'Enviar solicitud' : 'Entrar'} <ChevronRight size={19} /></button>
       </form>

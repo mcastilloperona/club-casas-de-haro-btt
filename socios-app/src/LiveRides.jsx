@@ -57,6 +57,7 @@ function RideEditor({ ride, profile, onClose, onSaved }) {
         <label>Nivel<select value={form.difficulty} onChange={e => change('difficulty', e.target.value)}>{['Fácil','Medio','Exigente'].map(v => <option key={v}>{v}</option>)}</select></label></div>
       <label>Kilómetros · opcional<input type="number" min="0.1" max="2000" step="0.1" value={form.distance} onChange={e => change('distance', e.target.value)} /></label>
       <label>Descripción<textarea maxLength={3000} rows={4} value={form.description} onChange={e => change('description', e.target.value)} placeholder="Recorrido, ritmo y recomendaciones para el grupo" /></label>
+      <p className="privacy-copy">El título, la descripción, la fecha, el punto de encuentro y los datos deportivos de la salida aparecen en la web pública. Evita teléfonos, domicilios particulares u otros datos personales. La lista de inscritos y el chat permanecen en el área privada.</p>
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="primary-button" disabled={busy}>{busy ? 'Guardando…' : ride ? 'Guardar cambios' : 'Publicar salida'}</button>
     </form>

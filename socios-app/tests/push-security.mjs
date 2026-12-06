@@ -19,6 +19,17 @@ insert into public.profiles values
 ('33333333-3333-3333-3333-333333333333','pending','member');
 insert into public.club_rides values('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','Ruta','active',now()+interval '1 day','22222222-2222-2222-2222-222222222222');`);
 await db.exec(await readFile(new URL('../supabase/007_web_push.sql',import.meta.url),'utf8'));
+await db.exec(`create table auth.users(id uuid primary key);
+create function public.is_admin() returns boolean language sql security definer as $$select false$$;
+create function public.handle_new_user() returns trigger language plpgsql security definer as $$begin insert into public.profiles values(new.id,'pending','member');return new;end$$;
+create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
+grant execute on function public.is_admin(),public.handle_new_user() to anon,authenticated;`);
+await db.exec(await readFile(new URL('../supabase/20261206215346_privacy_security.sql',import.meta.url),'utf8'));
+for (const role of ['anon','authenticated']) for (const fn of ['is_admin','handle_new_user']) {
+  assert.equal((await db.query(`select has_function_privilege('${role}','public.${fn}()','execute') ok`)).rows[0].ok,false);
+}
+await db.exec("insert into auth.users values('44444444-4444-4444-4444-444444444444')");
+assert.equal((await db.query("select status from profiles where id='44444444-4444-4444-4444-444444444444'")).rows[0].status,'pending','signup trigger remains functional');
 const user='11111111-1111-1111-1111-111111111111',admin='22222222-2222-2222-2222-222222222222';
 const insert=(id,ep)=>`insert into public.club_push_subscriptions(user_id,endpoint,p256dh,auth) values('${id}','https://fcm.googleapis.com/wp/${ep}','${'A'.repeat(87)}','${'B'.repeat(22)}')`;
 async function as(id,sql){await db.exec(`set role authenticated;set request.jwt.claim.sub='${id}';`);try{return await db.exec(sql);}finally{await db.exec('reset role');}}
@@ -33,6 +44,7 @@ await assert.rejects(as(user,'select * from public.club_push_jobs'));
 await assert.rejects(as(user,"select * from public.club_claim_push(20)"));
 await db.exec(`insert into public.club_notification_jobs(event_key,kind,ride_id,recipient_id) values('ride:new','ride','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','${user}');`);
 assert.equal((await db.query('select * from public.club_push_jobs')).rows.length,1);
+assert.equal((await db.query('select body from public.club_push_jobs')).rows[0].body,'Tienes novedades. Abre el área de socios para consultarlas.');
 await db.exec(`insert into public.club_admin_email_jobs(event_key,event_type,recipient_id) values('admin:new','membership_pending','${admin}')`);
 assert.equal((await db.query('select * from public.club_push_jobs')).rows.length,2);
 await db.exec('set role service_role');

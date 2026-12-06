@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile} from 'node:fs/promises';
+const events={},shown=[];let opened;
+const self={location:{origin:'https://casasdeharobtt.es'},registration:{scope:'https://casasdeharobtt.es/',showNotification:async(...a)=>shown.push(a)},addEventListener:(name,fn)=>events[name]=fn,clients:{matchAll:async()=>[],openWindow:async url=>{opened=url}}};
+vm.runInNewContext(await readFile(new URL('../../sw.js',import.meta.url),'utf8'),{self,URL});
+let work;const waitUntil=p=>work=p;
+events.push({data:{json:()=>({title:'Ruta',body:'Una salida',url:'/socios/?ride=123&chat=1'})},waitUntil});await work;
+assert.equal(shown[0][1].data.url,'https://casasdeharobtt.es/socios/?ride=123&chat=1');
+events.push({data:{json:()=>({url:'https://evil.example/steal'})},waitUntil});await work;
+assert.equal(shown[1][1].data.url,'https://casasdeharobtt.es/socios/');
+events.push({data:{json:()=>{throw Error('malformed')}},waitUntil});await work;assert.equal(shown.length,3);
+events.notificationclick({notification:{close(){},data:{url:'https://evil.example/'}},waitUntil});await work;
+assert.equal(opened,'https://casasdeharobtt.es/socios/');
+console.log('Push service worker delivery and safe click routing: OK');

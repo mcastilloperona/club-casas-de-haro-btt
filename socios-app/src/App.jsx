@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { sociosEnabled, supabase } from './supabase';
 import LiveRides from './LiveRides';
+import PushSettings from './PushSettings';
+import { disablePush } from './push';
 
 const DEMO_MEMBERS = [
   { id: '1', name: 'Álvaro Martínez', email: 'alvaro@ejemplo.es', status: 'pending', role: 'member', created_at: '2026-10-01T08:34:00Z' },
@@ -458,6 +460,7 @@ function Dashboard({ initialRole, liveProfile, onLogout }) {
       <DashboardHeader profile={profile} role={role} setRole={setRole} onLogout={onLogout} />
       <main className="dashboard-main">
         {sociosEnabled ? <>
+          <PushSettings profile={profile} role={role} />
           <LiveRides role={role} profile={profile} />
           {role === 'admin' && <AdminPanel />}
         </> : role === 'admin' ? <AdminPanel /> : <MemberHome role={role} profile={profile} />}
@@ -525,7 +528,13 @@ function App() {
     if (loading) return <div className="loading-screen"><Brand /><span>Cargando el área de socios…</span></div>;
     if (screen === 'profile-error') return <AuthShell><section className="state-card"><h2>Revisión del acceso</h2><p role="alert">{profileError}</p><button className="secondary-button" onClick={async () => { await supabase.auth.signOut(); setScreen('auth'); }}>Volver al acceso</button></section></AuthShell>;
     if (screen === 'pending') return <PendingView name={pendingName} needsEmailConfirmation={needsEmailConfirmation} onLogout={async () => { if (sociosEnabled) await supabase.auth.signOut(); setSession(null); setScreen('auth'); }} />;
-    if (screen === 'dashboard') return <Dashboard initialRole={role} liveProfile={profile} onLogout={async () => { if (sociosEnabled) await supabase.auth.signOut(); setScreen('auth'); }} />;
+    if (screen === 'dashboard') return <Dashboard initialRole={role} liveProfile={profile} onLogout={async () => {
+      if (sociosEnabled) {
+        try { await disablePush(); } catch { /* Always allow sign-out, even offline. */ }
+        await supabase.auth.signOut();
+      }
+      setScreen('auth');
+    }} />;
     return <AuthForm mode={mode} setMode={setMode} onPending={(name, confirmationRequired = false) => { setPendingName(name); setNeedsEmailConfirmation(confirmationRequired); setScreen('pending'); }} onDemo={(nextRole) => { setRole(nextRole); setScreen('dashboard'); }} onLiveSession={setSession} />;
   }, [loading, screen, pendingName, needsEmailConfirmation, mode, role, profile, profileError]);
 

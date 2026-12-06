@@ -1,0 +1,51 @@
+import webpush from 'npm:web-push@3.6.7';
+const origin = 'https://casasdeharobtt.es';
+const headers = {'Content-Type':'application/json','Access-Control-Allow-Origin':origin,'Vary':'Origin'};
+const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
+export function validEndpoint(value:string):boolean {
+  try {
+    const u=new URL(value);
+    return u.protocol==='https:' && !u.username && !u.password && !u.port &&
+      (['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com'].includes(u.hostname) || /^[a-z0-9-]+\.notify\.windows\.com$/.test(u.hostname));
+  } catch {return false;}
+}
+export async function handle(req:Request):Promise<Response> {
+  if(req.method==='OPTIONS')return new Response(null,{headers:{...headers,'Access-Control-Allow-Methods':'GET,POST,OPTIONS'}});
+  if(!['GET','POST'].includes(req.method))return json({error:'Método no permitido'},405);
+  if(req.method==='POST' && (!Deno.env.get('WEBHOOK_SECRET') || req.headers.get('x-webhook-secret')!==Deno.env.get('WEBHOOK_SECRET')))return json({error:'No autorizado'},401);
+  const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const base=Deno.env.get('SUPABASE_URL');
+  if(!service || !base)return json({error:'Servicio no configurado'},503);
+  const db=async(path:string,method='POST',data:unknown={})=>{
+    const r=await fetch(`${base}/rest/v1/${path}`,{method,headers:{'Content-Type':'application/json',apikey:service,Authorization:`Bearer ${service}`},body:JSON.stringify(data),signal:AbortSignal.timeout(10000)});
+    if(!r.ok)throw new Error(`Database ${r.status}`);
+    const t=await r.text();return t?JSON.parse(t):null;
+  };
+  try {
+    // Generate once, persist privately; concurrent initializations return the winning pair.
+    const candidate=webpush.generateVAPIDKeys();
+    const keys=await db('rpc/club_push_keys','POST',{pub:candidate.publicKey,priv:candidate.privateKey});
+    if(req.method==='GET')return json({publicKey:keys.publicKey});
+    const jobs=await db('rpc/club_claim_push','POST',{batch_size:20});
+    let sent=0,failed=0,expired=0;
+    for(const job of jobs){
+      const path=`club_push_jobs?id=eq.${job.job_id}&lease_token=eq.${job.token}&state=eq.processing`;
+      try {
+        if(!validEndpoint(job.endpoint)) {await db(path,'PATCH',{state:'failed',last_error:'Servicio push no admitido'});failed++;continue;}
+        const details=webpush.generateRequestDetails({endpoint:job.endpoint,keys:{p256dh:job.p256dh,auth:job.auth}},JSON.stringify({title:job.title,body:job.body,url:job.url,tag:job.job_id}),{vapidDetails:{subject:origin,publicKey:keys.publicKey,privateKey:keys.privateKey},TTL:3600,urgency:'normal'});
+        const r=await fetch(details.endpoint,{method:'POST',headers:details.headers,body:details.body,redirect:'error',signal:AbortSignal.timeout(8000)});
+        await r.arrayBuffer();
+        if(r.status===404 || r.status===410){await db(`club_push_subscriptions?id=eq.${job.subscription_id}`,'DELETE',undefined);expired++;continue;}
+        if(!r.ok)throw new Error(`Push ${r.status}`);
+        await db(path,'PATCH',{state:'sent',sent_at:new Date().toISOString(),last_error:null});sent++;
+      }catch(error){
+        failed++;
+        // Do not log endpoints, keys or notification contents.
+        const message=error instanceof Error && /^Push \d+$/.test(error.message)?error.message:'No se pudo entregar el aviso';
+        await db(path,'PATCH',{state:'pending',due_at:new Date(Date.now()+300000).toISOString(),last_error:message});
+      }
+    }
+    return json({sent,failed,expired});
+  } catch {return json({error:'No se ha podido procesar push'},500);}
+}
+if(import.meta.main)Deno.serve(handle);

@@ -206,7 +206,14 @@ export default function LiveRides({ role, profile }) {
     if (!loading && rides.length) {
       const id = new URLSearchParams(window.location.search).get('ride');
       const selected = rides.find(r => r.id === id);
-      if (selected) setFilter(selected.status !== 'active' || new Date(selected.starts_at) <= new Date() ? 'history' : 'upcoming');
+      if (selected) {
+        setFilter(selected.status !== 'active' || new Date(selected.starts_at) <= new Date() ? 'history' : 'upcoming');
+        if (new URLSearchParams(window.location.search).get('chat') === '1' && rideAccess(selected, profile, role, members.filter(m => m.ride_id === id)).canChat) {
+          setChatId(id);
+          const clean = new URL(window.location.href); clean.searchParams.delete('chat');
+          window.history.replaceState(null, '', clean);
+        }
+      }
     }
   }, [loading]);
   const alerts = rides.filter(r => unread[r.id] && rideAccess(r, profile, role, members.filter(m => m.ride_id === r.id)).canChat);

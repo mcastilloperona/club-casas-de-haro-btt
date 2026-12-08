@@ -1,21 +1,21 @@
-# Avisos del club en el móvil
+# Avisos de News en la web instalada
 
-1. Abre https://casasdeharobtt.es/socios/ e inicia sesión.
-2. En «Avisos en tu móvil», elige BTT News, nuevas rutas, mensajes de tus rutas y, si eres administrador, solicitudes de socios.
-3. Pulsa «Activar avisos» y acepta el permiso del dispositivo. Verás una notificación de confirmación.
+Los avisos de BTT News son públicos. No requieren cuenta, ser socio, iniciar sesión ni entrar en Socios.
 
-En iPhone o iPad, añade primero la web a la pantalla de inicio desde Compartir y abre ese icono. Después entra en Socios y activa los avisos.
+1. Abre https://casasdeharobtt.es/ o https://casasdeharobtt.es/news.html desde la web instalada.
+2. En «Avisos de BTT News», pulsa «Activar avisos de News» y permite las notificaciones del móvil.
+3. Recibirás una confirmación remota en el próximo ciclo de envío. «Enviar aviso de prueba» permite comprobar que el aviso abre News.
 
-La activación se hace en cada móvil u ordenador. Puedes desactivarlos desde ese mismo panel. Al cerrar sesión se retira la suscripción del dispositivo. Si el navegador bloquea las notificaciones, debes permitirlas en sus ajustes antes de activarlas.
+Instalar la web no concede el permiso de notificaciones. Cada móvil exige que su propietario lo acepte una vez. En iPhone/iPad hay que añadir primero la web a la pantalla de inicio y abrirla desde ese icono.
 
-Los avisos de chat se envían a los participantes de la ruta, no al autor del mensaje. Los mensajes próximos pueden agruparse para evitar avisos repetidos. Al tocar un aviso se abre la ruta o el chat correspondiente; las solicitudes de socios solo se muestran a administradores.
+Los avisos de News siguen activos al cerrar sesión en Socios. «Desactivar avisos de News» los retira para ese dispositivo sin afectar a los avisos privados de rutas y chats. El permiso también puede revocarse en los ajustes del navegador.
 
-El envío del servidor se procesa cada minuto. El modo No molestar, los permisos, la conexión y los ajustes de batería del dispositivo pueden retrasar u ocultar los avisos.
+Cada nueva publicación genera un aviso al detectar el contenido ya publicado en la web. El proceso comprueba las novedades cada minuto y recuerda cada artículo para evitar duplicados. Las correcciones del texto no vuelven a avisar; las noticias archivadas y los borradores no generan avisos. Usa un `id` permanente y una `published_date` real de publicación, y conserva el `id` al corregir la noticia.
 
-Las pruebas automáticas verifican permisos, revocación, agrupación, reintentos y apertura de destinos. La comprobación de recepción remota en un móvil concreto requiere que su propietario active los avisos y se produzca después una nueva ruta o un mensaje del club.
+El contador amarillo junto a BTT News, también en el menú móvil, muestra las publicaciones de los últimos siete días. En los sistemas compatibles, la notificación también marca el icono de la app hasta abrir News.
 
-Cada nueva publicación de BTT News genera un aviso al detectar el contenido ya publicado en la web. El proceso comprueba las novedades cada minuto y recuerda cada artículo para evitar duplicados. Las correcciones del texto no vuelven a avisar; las noticias archivadas y los borradores no generan avisos.
+# Avisos privados de Socios
 
-El contador amarillo junto a BTT News muestra las publicaciones de los últimos siete días y se actualiza al volver a la web o mientras permanece abierta. El aviso abre BTT News. En los sistemas compatibles, también se marca el icono de la app hasta abrir News. Para recibir estos cambios, abre una vez la web instalada y deja que se actualice.
+La sección Socios mantiene sus avisos de nuevas rutas, chats de las rutas a las que perteneces y, para administradores, solicitudes pendientes. Estos requieren sesión y sus preferencias propias. Al cerrar sesión se retira la asociación privada del dispositivo; esto no desactiva News.
 
-Al crear noticias, usa un `id` permanente y una `published_date` (fecha real de publicación). Conserva el `id` al corregirlas. En las noticias antiguas sin identificador se usa la combinación de fecha e imagen, o de fecha y título si no hay imagen.
+El envío del servidor se procesa cada minuto. El modo No molestar, los permisos, la conexión y los ajustes de batería del móvil pueden retrasar u ocultar los avisos. La entrega remota final al móvil del usuario requiere que ese móvil permita los avisos.

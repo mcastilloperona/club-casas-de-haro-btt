@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+await build({entryPoints:[new URL('../supabase/functions/news-push/index.ts',import.meta.url).pathname],outfile:new URL('../node_modules/.cache/news-push-api.mjs',import.meta.url).pathname,bundle:true,format:'esm',platform:'node',plugins:[{name:'mock-webpush',setup(b){b.onResolve({filter:/^npm:web-push/},()=>({path:'web-push',namespace:'mock'}));b.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:`export default {generateVAPIDKeys:()=>({publicKey:'public',privateKey:'private'})}` }));}}]});
+globalThis.Deno={env:{get:k=>({SUPABASE_URL:'https://db.example',SUPABASE_SERVICE_ROLE_KEY:'server'}[k])}};
+let requests=[],dbError=false;
+globalThis.fetch=async(url,o)=>{requests.push([url,JSON.parse(o.body)]);if(dbError)return new Response(null,{status:500});return Response.json(url.includes('club_push_keys')?{publicKey:'public',privateKey:'private'}:true);};
+const {handle}=await import('../node_modules/.cache/news-push-api.mjs');
+const subscription={endpoint:'https://fcm.googleapis.com/wp/device',keys:{p256dh:'A'.repeat(87),auth:'B'.repeat(22)}};
+const req=(input,origin='https://casasdeharobtt.es')=>new Request('https://function.example',{method:'POST',headers:{origin,'Content-Type':'application/json','x-forwarded-for':'192.0.2.1'},body:JSON.stringify(input)});
+assert.deepEqual(await (await handle(new Request('https://function.example'))).json(),{publicKey:'public'});
+assert.equal((await handle(req({action:'subscribe',subscription},'https://evil.example'))).status,403);
+assert.equal((await handle(req({action:'publish',subscription}))).status,400);
+assert.equal((await handle(req({action:'subscribe',subscription:{...subscription,endpoint:'https://127.0.0.1/'}}))).status,400);
+assert.equal((await handle(req({action:'subscribe',subscription,extra:'X'.repeat(5000)}))).status,400);
+assert.deepEqual(await (await handle(req({action:'subscribe',subscription}))).json(),{active:true});
+const args=requests.at(-1)[1];assert.equal(args.operation,'subscribe');assert.equal(args.device_auth,subscription.keys.auth);assert.match(args.rate_key,/^[a-f0-9]{64}$/);assert.ok(!JSON.stringify(args).includes('192.0.2.1'));assert.ok(!('user_id' in args));
+dbError=true;assert.equal((await handle(req({action:'status',subscription}))).status,503);
+console.log('Public News API: origin, size, action restrictions, endpoint validation, anonymous registration, key privacy and salted rate limit: OK');

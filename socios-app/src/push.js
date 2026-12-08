@@ -28,6 +28,7 @@ export async function disablePush() {
   if (!sub) return;
   // Remove server ownership while the signed-in session is still available.
   const { error } = await supabase.from('club_push_subscriptions').delete().eq('endpoint', sub.endpoint);
-  const stopped = await sub.unsubscribe();
-  if (error && !stopped) throw new Error('No se han podido desactivar los avisos en este dispositivo.');
+  // Public News uses this browser subscription independently of a member session.
+  // Removing the member record stops private delivery without disabling public News.
+  if (error) throw new Error('No se han podido desactivar los avisos en este dispositivo.');
 }

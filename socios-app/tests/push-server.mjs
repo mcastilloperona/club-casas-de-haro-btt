@@ -6,11 +6,12 @@ const {handle,validEndpoint}=await import('../node_modules/.cache/push-server.mj
 assert.equal(validEndpoint('https://fcm.googleapis.com/wp/abc'),true);
 assert.equal(validEndpoint('https://web.push.apple.com/Qabc'),true);
 for(const bad of ['http://fcm.googleapis.com/','https://fcm.googleapis.com.evil.example/','https://127.0.0.1/','https://user:pass@web.push.apple.com/','https://web.push.apple.com:8080/'])assert.equal(validEndpoint(bad),false,bad);
-let jobs=[],writes=[],newsCalls=0;let delivery=201,newsUnavailable=false;
+let jobs=[],newsJobs=[],writes=[],newsCalls=0;let delivery=201,newsUnavailable=false;
 globalThis.fetch=async(url,options)=>{
  if(url.startsWith('https://casasdeharobtt.es/data/news.json'))return newsUnavailable ? new Response(null,{status:503}) : Response.json([{title:'Crónica',date:'2026-12-08'}]);
  if(url.includes('/rpc/club_sync_news')){newsCalls++;return Response.json(1);}
  if(url.includes('/rpc/club_push_keys'))return Response.json({publicKey:'public',privateKey:'private'});
+ if(url.includes('/rpc/club_claim_news_push'))return Response.json(newsJobs);
  if(url.includes('/rpc/club_claim_push'))return Response.json(jobs);
  if(url.includes('/rest/v1/')){writes.push([url,options]);return new Response(null,{status:204});}
  assert.equal(options.redirect,'error');return new Response(null,{status:delivery});
@@ -33,4 +34,12 @@ newsUnavailable=false;
 jobs[0].url='/news.html';
 await handle(request());
 assert.ok(writes.some(([url,o])=>url.includes('lease_token=eq.lease')&&JSON.parse(o.body).state==='sent'));
+jobs=[];newsJobs=[{job_id:'public-one',token:'public-lease',subscription_id:'public-device',endpoint:'https://fcm.googleapis.com/wp/public',title:'News',body:'Una noticia',url:'/news.html'}];
+writes=[];delivery=201;
+assert.equal((await (await handle(request())).json()).sent,1);
+assert.ok(writes.some(([url,o])=>url.includes('club_finish_news_push')&&JSON.parse(o.body).outcome==='sent'));
+writes=[];delivery=410;
+assert.equal((await (await handle(request())).json()).expired,1);
+assert.ok(writes.some(([url,o])=>url.includes('club_finish_news_push')&&JSON.parse(o.body).outcome==='expired'));
+assert.ok(!writes.some(([url])=>url.includes('club_push_subscriptions')),'public expiry must not delete member subscriptions');
 console.log('Push server auth, key privacy, endpoint restrictions, expiry and retry: OK');

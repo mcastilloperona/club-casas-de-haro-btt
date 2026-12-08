@@ -1,6 +1,12 @@
 (function(){
   'use strict';
 
+  if(/^\/(?:index\.html|news\.html)?$/.test(location.pathname)){
+    const newsPush=document.createElement('script');
+    newsPush.src='/assets/news-push.js?v=20261208-public';
+    document.head.appendChild(newsPush);
+  }
+
   const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const safeUrl=u=>{try{const x=new URL(String(u||''),location.href);return ['http:','https:'].includes(x.protocol)?x.href:''}catch(e){return ''}};
   const relPath=p=>String(p||'').replace(/^\/+/, '');

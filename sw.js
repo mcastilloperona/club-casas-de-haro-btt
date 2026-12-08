@@ -1,4 +1,4 @@
-const VERSION = 'cdh-btt-pwa-v9-news';
+const VERSION = 'cdh-btt-pwa-v10-public-news';
 const CLOUDFLARE_TOKEN = 'aefb84cd8fa546bda853ceec721b8746';
 const CLOUDFLARE_SNIPPET = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CLOUDFLARE_TOKEN}"}'></script><!-- End Cloudflare Web Analytics -->`;
 const VISIT_COUNTER_SNIPPET = `<script src="${new URL("assets/visit-counter.js?v=20260913-1", self.registration.scope).pathname}" defer></script>`;

@@ -149,12 +149,12 @@
 
   async function renderNewsBadge(){
     if(location.pathname.endsWith('/news.html') && navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
-    const links=[...document.querySelectorAll('.links a[href$="news.html"]')];
+    const links=[...document.querySelectorAll('.links a[href$="news.html"], .mobile-menu a[href$="news.html"]')];
     if(!links.length)return;
     if(!document.getElementById('newsBadgeStyles')){
       const style=document.createElement('style');
       style.id='newsBadgeStyles';
-      style.textContent='.links a[href$="news.html"]{display:inline-flex;align-items:center;gap:6px}.news-recent-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#facc15;color:#031b37;font-size:11px;font-weight:900;line-height:1;box-shadow:0 0 0 2px rgba(255,255,255,.12)}@media(max-width:760px){.news-recent-badge{min-width:17px;height:17px;padding:0 4px;font-size:10px}}';
+      style.textContent='.links a[href$="news.html"],.mobile-menu a[href$="news.html"]{display:inline-flex;align-items:center;gap:6px}.news-recent-badge{display:inline-grid;margin-left:4px;vertical-align:middle;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#facc15;color:#031b37;font-size:11px;font-weight:900;line-height:1;box-shadow:0 0 0 2px rgba(255,255,255,.12)}@media(max-width:760px){.news-recent-badge{min-width:17px;height:17px;padding:0 4px;font-size:10px}}';
       document.head.appendChild(style);
     }
     try{

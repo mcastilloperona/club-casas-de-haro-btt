@@ -4,7 +4,7 @@ Los avisos de BTT News son públicos. No requieren cuenta, ser socio, iniciar se
 
 1. Abre https://casasdeharobtt.es/ o https://casasdeharobtt.es/news.html desde la web instalada.
 2. En «Avisos de BTT News», pulsa «Activar avisos de News» y permite las notificaciones del móvil.
-3. Recibirás una confirmación remota en el próximo ciclo de envío. «Enviar aviso de prueba» permite comprobar que el aviso abre News.
+3. Recibirás una confirmación remota en el próximo ciclo de envío.
 
 Instalar la web no concede el permiso de notificaciones. Cada móvil exige que su propietario lo acepte una vez. En iPhone/iPad hay que añadir primero la web a la pantalla de inicio y abrirla desde ese icono.
 

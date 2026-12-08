@@ -23,7 +23,7 @@ Los envíos usan cifrado Web Push y TTL de una hora. En la pantalla bloqueada so
 
 ## News público sin cuenta
 
-La migración `20261208172628_public_news_push.sql` crea dispositivos públicos independientes de `profiles` y de las suscripciones de Socios. `news-push` ofrece clave pública y operaciones limitadas de alta, estado, prueba y baja, con origen restringido, prueba de posesión de las dos claves del dispositivo, tamaño máximo de petición y límite por hash salado de IP. No admite textos ni destinos arbitrarios ni permite enviar campañas desde el navegador.
+La migración `20261208172628_public_news_push.sql` crea dispositivos públicos independientes de `profiles` y de las suscripciones de Socios. `news-push` ofrece clave pública y operaciones limitadas de alta, estado y baja, con origen restringido, prueba de posesión de las dos claves del dispositivo, tamaño máximo de petición y límite por hash salado de IP. No admite textos ni destinos arbitrarios ni permite enviar campañas desde el navegador.
 
 Los dispositivos se guardan en esquema privado. Las colas y RPC solo son accesibles a service_role. `push-club` procesa ambas colas con arrendamientos separados, reintentos y retirada por 404/410. `club_sync_news` encola News únicamente para los dispositivos públicos, sin depender de un perfil.
 

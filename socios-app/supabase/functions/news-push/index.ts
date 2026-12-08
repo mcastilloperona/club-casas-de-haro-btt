@@ -18,7 +18,7 @@ export async function handle(req:Request):Promise<Response>{
  if(req.method==='POST'){
   try{input=await readBody(req);}catch{return json({error:'Solicitud no válida'},400);}
   const s=input.subscription;
-  if(!['subscribe','status','unsubscribe','test'].includes(input.action) || !s || !validEndpoint(s.endpoint) || !/^[A-Za-z0-9_-]{80,100}$/.test(s.keys?.p256dh||'') || !/^[A-Za-z0-9_-]{20,30}$/.test(s.keys?.auth||''))return json({error:'Suscripción no válida'},400);
+  if(!['subscribe','status','unsubscribe'].includes(input.action) || !s || !validEndpoint(s.endpoint) || !/^[A-Za-z0-9_-]{80,100}$/.test(s.keys?.p256dh||'') || !/^[A-Za-z0-9_-]{20,30}$/.test(s.keys?.auth||''))return json({error:'Suscripción no válida'},400);
  }
  const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),base=Deno.env.get('SUPABASE_URL');
  if(!service || !base)return json({error:'Servicio no configurado'},503);

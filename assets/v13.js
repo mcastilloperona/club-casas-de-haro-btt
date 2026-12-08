@@ -3,7 +3,7 @@
 
   if(/^\/(?:index\.html|news\.html)?$/.test(location.pathname)){
     const newsPush=document.createElement('script');
-    newsPush.src='/assets/news-push.js?v=20261208-public';
+    newsPush.src='/assets/news-push.js?v=20261208-final';
     document.head.appendChild(newsPush);
   }
 

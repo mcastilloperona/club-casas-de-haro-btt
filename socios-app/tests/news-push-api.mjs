@@ -10,6 +10,7 @@ const req=(input,origin='https://casasdeharobtt.es')=>new Request('https://funct
 assert.deepEqual(await (await handle(new Request('https://function.example'))).json(),{publicKey:'public'});
 assert.equal((await handle(req({action:'subscribe',subscription},'https://evil.example'))).status,403);
 assert.equal((await handle(req({action:'publish',subscription}))).status,400);
+assert.equal((await handle(req({action:'test',subscription}))).status,400,'public test notifications are closed');
 assert.equal((await handle(req({action:'subscribe',subscription:{...subscription,endpoint:'https://127.0.0.1/'}}))).status,400);
 assert.equal((await handle(req({action:'subscribe',subscription,extra:'X'.repeat(5000)}))).status,400);
 assert.deepEqual(await (await handle(req({action:'subscribe',subscription}))).json(),{active:true});

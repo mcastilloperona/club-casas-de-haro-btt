@@ -19,6 +19,7 @@ insert into public.profiles values
 ('33333333-3333-3333-3333-333333333333','pending','member');
 insert into public.club_rides values('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','Ruta','active',now()+interval '1 day','22222222-2222-2222-2222-222222222222');`);
 await db.exec(await readFile(new URL('../supabase/007_web_push.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261208130547_news_push.sql',import.meta.url),'utf8'));
 const user='11111111-1111-1111-1111-111111111111',admin='22222222-2222-2222-2222-222222222222';
 const insert=(id,ep)=>`insert into public.club_push_subscriptions(user_id,endpoint,p256dh,auth) values('${id}','https://fcm.googleapis.com/wp/${ep}','${'A'.repeat(87)}','${'B'.repeat(22)}')`;
 async function as(id,sql){await db.exec(`set role authenticated;set request.jwt.claim.sub='${id}';`);try{return await db.exec(sql);}finally{await db.exec('reset role');}}
@@ -39,6 +40,26 @@ await db.exec('set role service_role');
 const claimed=(await db.query('select * from public.club_claim_push(20)')).rows;
 assert.equal(claimed.length,2);
 assert.equal((await db.query('select * from public.club_claim_push(20)')).rows.length,0,'leases prevent duplicate concurrent processing');
+await db.exec('reset role');
+// News publication is service-only, idempotent and respects device preferences.
+await assert.rejects(as(user, "select public.club_sync_news('[]')"));
+await db.exec(`update public.club_push_subscriptions set news=false where user_id='${admin}';`);
+const today=(await db.query("select (now() at time zone 'Europe/Madrid')::date::text as today")).rows[0].today;
+const sync=items=>db.query('select public.club_sync_news($1::jsonb) as queued',[JSON.stringify(items)]);
+const article={id:'news-test',title:'Nueva crónica',published_date:today,published:true};
+await db.exec('set role service_role');
+assert.equal((await sync([article])).rows[0].queued,1);
+assert.equal((await sync([article])).rows[0].queued,0,'repeated cron cannot duplicate a publication');
+assert.equal((await sync([{...article,title:'Título corregido'}])).rows[0].queued,0,'editing the same article does not resend');
+assert.equal((await sync([{...article,id:'draft',published:false}])).rows[0].queued,0);
+assert.equal((await sync([{...article,id:'invalid-date',published_date:'2026-99-99'}])).rows[0].queued,0);
+assert.equal((await sync([{...article,id:'future',published_date:'2099-12-31'}])).rows[0].queued,0);
+assert.equal((await sync([{...article,id:'archive',published_date:'2000-01-01'}])).rows[0].queued,0);
+assert.equal((await db.query('select * from public.club_claim_push(20)')).rows.filter(j=>j.url==='/news.html').length,1);
+await db.exec('reset role');
+await db.exec("update public.club_push_jobs set state='pending' where kind='news'; update public.club_push_subscriptions set news=false");
+await db.exec('set role service_role');
+assert.equal((await db.query('select * from public.club_claim_push(20)')).rows.length,0,'news preference is rechecked before delivery');
 await db.exec('reset role');
 await db.exec("update public.club_push_jobs set state='pending'; update public.profiles set status='pending'");
 await db.exec('set role service_role');

@@ -26,13 +26,22 @@ export async function handle(req:Request):Promise<Response> {
     const candidate=webpush.generateVAPIDKeys();
     const keys=await db('rpc/club_push_keys','POST',{pub:candidate.publicKey,priv:candidate.privateKey});
     if(req.method==='GET')return json({publicKey:keys.publicKey});
+    // Read the published site, so a failed deployment never announces an unpublished article.
+    let newsSync = 'ok';
+    try {
+      const response = await fetch(`${origin}/data/news.json?push=${Date.now()}`, {cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if(!response.ok)throw new Error('News feed unavailable');
+      const items = await response.json();
+      if(!Array.isArray(items) || items.length>1000)throw new Error('Invalid news feed');
+      await db('rpc/club_sync_news','POST',{items});
+    } catch { newsSync = 'retry'; } // Keep route/chat delivery running; retry news next minute.
     const jobs=await db('rpc/club_claim_push','POST',{batch_size:20});
     let sent=0,failed=0,expired=0;
     for(const job of jobs){
       const path=`club_push_jobs?id=eq.${job.job_id}&lease_token=eq.${job.token}&state=eq.processing`;
       try {
         if(!validEndpoint(job.endpoint)) {await db(path,'PATCH',{state:'failed',last_error:'Servicio push no admitido'});failed++;continue;}
-        const details=webpush.generateRequestDetails({endpoint:job.endpoint,keys:{p256dh:job.p256dh,auth:job.auth}},JSON.stringify({title:job.title,body:job.body,url:job.url,tag:job.job_id}),{vapidDetails:{subject:origin,publicKey:keys.publicKey,privateKey:keys.privateKey},TTL:3600,urgency:'normal'});
+        const details=webpush.generateRequestDetails({endpoint:job.endpoint,keys:{p256dh:job.p256dh,auth:job.auth}},JSON.stringify({title:job.title,body:job.body,url:job.url,tag:job.job_id,news:job.url==='/news.html'}),{vapidDetails:{subject:origin,publicKey:keys.publicKey,privateKey:keys.privateKey},TTL:3600,urgency:'normal'});
         const r=await fetch(details.endpoint,{method:'POST',headers:details.headers,body:details.body,redirect:'error',signal:AbortSignal.timeout(8000)});
         await r.arrayBuffer();
         if(r.status===404 || r.status===410){await db(`club_push_subscriptions?id=eq.${job.subscription_id}`,'DELETE',undefined);expired++;continue;}
@@ -45,7 +54,7 @@ export async function handle(req:Request):Promise<Response> {
         await db(path,'PATCH',{state:'pending',due_at:new Date(Date.now()+300000).toISOString(),last_error:message});
       }
     }
-    return json({sent,failed,expired});
+    return json({sent,failed,expired,newsSync});
   } catch {return json({error:'No se ha podido procesar push'},500);}
 }
 if(import.meta.main)Deno.serve(handle);

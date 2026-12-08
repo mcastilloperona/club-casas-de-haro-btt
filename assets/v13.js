@@ -148,6 +148,7 @@
   }
 
   async function renderNewsBadge(){
+    if(location.pathname.endsWith('/news.html') && navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
     const links=[...document.querySelectorAll('.links a[href$="news.html"]')];
     if(!links.length)return;
     if(!document.getElementById('newsBadgeStyles')){
@@ -234,6 +235,8 @@
     wrap.append(nav);
   }
 
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderNewsBadge();});
+  setInterval(()=>{if(!document.hidden)renderNewsBadge();},60000);
   document.addEventListener('DOMContentLoaded',()=>{markCurrentNav();setupSignupModal();enhanceInstagram();renderRoutes();renderWeather();renderNewsBadge();renderNews();renderGallery();enhanceFooter();});
   /* MOBILE_NEWS_READ_MORE */
   const newsStyle=document.createElement('style');

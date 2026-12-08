@@ -1,4 +1,4 @@
-const VERSION = 'cdh-btt-pwa-v8-push';
+const VERSION = 'cdh-btt-pwa-v9-news';
 const CLOUDFLARE_TOKEN = 'aefb84cd8fa546bda853ceec721b8746';
 const CLOUDFLARE_SNIPPET = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CLOUDFLARE_TOKEN}"}'></script><!-- End Cloudflare Web Analytics -->`;
 const VISIT_COUNTER_SNIPPET = `<script src="${new URL("assets/visit-counter.js?v=20260913-1", self.registration.scope).pathname}" defer></script>`;
@@ -7,27 +7,41 @@ self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
+function notificationUrl(value) {
+  try {
+    const target = new URL(value || 'socios/', self.registration.scope);
+    if (target.origin === self.location.origin &&
+        (target.pathname.startsWith('/socios/') || target.pathname === '/news.html')) return target.href;
+  } catch { /* Invalid destinations fall back to the club app. */ }
+  return new URL('socios/', self.registration.scope).href;
+}
+
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data?.json() || {}; } catch { /* Always show a visible notification. */ }
-  const target = new URL(data.url || 'socios/', self.registration.scope);
-  const url = target.origin === self.location.origin && target.pathname.startsWith('/socios/') ? target.href : new URL('socios/', self.registration.scope).href;
-  event.waitUntil(self.registration.showNotification(data.title || 'Casas de Haro BTT', {
+  const url = notificationUrl(data.url);
+  const notification = self.registration.showNotification(data.title || 'Casas de Haro BTT', {
     body: data.body || 'Tienes novedades en el club.',
     icon: new URL('icon-192.png', self.registration.scope).href,
     badge: new URL('assets/icon-maskable-512.png', self.registration.scope).href,
     tag: data.tag || 'club-notice',
     data: { url },
-  }));
+  });
+  const badge = data.news === true && self.navigator?.setAppBadge
+    ? self.navigator.setAppBadge().catch(() => {}) : Promise.resolve();
+  event.waitUntil(Promise.all([notification, badge]));
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || 'socios/', self.registration.scope);
-  const url = target.origin === self.location.origin && target.pathname.startsWith('/socios/') ? target.href : new URL('socios/', self.registration.scope).href;
+  const url = notificationUrl(event.notification.data?.url);
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const existing = windows.find(client => new URL(client.url).pathname.startsWith('/socios/'));
+    const destination = new URL(url).pathname;
+    const existing = windows.find(client => {
+      const page = new URL(client.url);
+      return page.origin === self.location.origin && (destination === '/news.html' ? page.pathname === destination : page.pathname.startsWith('/socios/'));
+    });
     if (existing) { await existing.navigate(url); return existing.focus(); }
     return self.clients.openWindow(url);
   })());

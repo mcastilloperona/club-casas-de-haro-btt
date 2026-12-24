@@ -2,7 +2,7 @@
 
 Los avisos de BTT News son públicos. No requieren cuenta, ser socio, iniciar sesión ni entrar en Socios.
 
-1. Abre https://casasdeharobtt.es/ o https://casasdeharobtt.es/news.html desde la web instalada.
+1. Abre https://casasdeharobtt.es/news.html desde la web instalada. La gestión de avisos está en News; no aparece en la portada.
 2. En «Avisos de BTT News», pulsa «Activar avisos de News» y permite las notificaciones del móvil.
 3. Recibirás una confirmación remota en el próximo ciclo de envío.
 
@@ -19,3 +19,4 @@ El contador amarillo junto a BTT News, también en el menú móvil, muestra las 
 La sección Socios mantiene sus avisos de nuevas rutas, chats de las rutas a las que perteneces y, para administradores, solicitudes pendientes. Estos requieren sesión y sus preferencias propias. Al cerrar sesión se retira la asociación privada del dispositivo; esto no desactiva News.
 
 El envío del servidor se procesa cada minuto. El modo No molestar, los permisos, la conexión y los ajustes de batería del móvil pueden retrasar u ocultar los avisos. La entrega remota final al móvil del usuario requiere que ese móvil permita los avisos.
+

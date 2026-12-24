@@ -4,6 +4,7 @@
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  function init(){
+  if(location.pathname!=='/news.html')return;
   if(document.getElementById('avisos-news'))return;
   const main=document.querySelector('main');if(!main)return;
   const panel=document.createElement('section');panel.id='avisos-news';panel.className='news-push-panel';panel.setAttribute('aria-label','Avisos públicos de BTT News');
@@ -59,3 +60,4 @@
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+

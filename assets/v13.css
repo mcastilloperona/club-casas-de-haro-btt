@@ -469,3 +469,6 @@ html,body{max-width:100%;overflow-x:hidden}
     justify-content:center!important;
   }
 }
+
+/* Felicitación de Navidad: mostrar la composición cuadrada completa. */
+.news-card .news-main-image[src$="navidad-2026-casas-de-haro-btt.png"]{aspect-ratio:1 / 1!important;object-fit:contain!important}

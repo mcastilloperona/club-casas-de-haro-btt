@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'socios-app/**'
+      - 'tools/build-security.mjs'
       - '.github/workflows/build-socios.yml'
   workflow_dispatch:
 
@@ -40,6 +41,10 @@ jobs:
       - name: Test
         working-directory: socios-app
         run: npm test
+
+      - name: Audit dependencies
+        working-directory: socios-app
+        run: npm audit --audit-level=moderate
 
       - name: Build production
         working-directory: socios-app

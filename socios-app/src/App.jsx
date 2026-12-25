@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { sociosEnabled, supabase } from './supabase';
 import LiveRides from './LiveRides';
+import AdminMfaGate from './AdminMfaGate';
 import PushSettings from './PushSettings';
 import { disablePush } from './push';
 
@@ -528,13 +529,17 @@ function App() {
     if (loading) return <div className="loading-screen"><Brand /><span>Cargando el área de socios…</span></div>;
     if (screen === 'profile-error') return <AuthShell><section className="state-card"><h2>Revisión del acceso</h2><p role="alert">{profileError}</p><button className="secondary-button" onClick={async () => { await supabase.auth.signOut(); setScreen('auth'); }}>Volver al acceso</button></section></AuthShell>;
     if (screen === 'pending') return <PendingView name={pendingName} needsEmailConfirmation={needsEmailConfirmation} onLogout={async () => { if (sociosEnabled) await supabase.auth.signOut(); setSession(null); setScreen('auth'); }} />;
-    if (screen === 'dashboard') return <Dashboard initialRole={role} liveProfile={profile} onLogout={async () => {
+    if (screen === 'dashboard') {
+      const logout = async () => {
       if (sociosEnabled) {
         try { await disablePush(); } catch { /* Always allow sign-out, even offline. */ }
         await supabase.auth.signOut();
       }
       setScreen('auth');
-    }} />;
+      };
+      const dashboard = <Dashboard initialRole={role} liveProfile={profile} onLogout={logout} />;
+      return sociosEnabled && role === 'admin' ? <AdminMfaGate key={profile.id} onLogout={logout}>{dashboard}</AdminMfaGate> : dashboard;
+    }
     return <AuthForm mode={mode} setMode={setMode} onPending={(name, confirmationRequired = false) => { setPendingName(name); setNeedsEmailConfirmation(confirmationRequired); setScreen('pending'); }} onDemo={(nextRole) => { setRole(nextRole); setScreen('dashboard'); }} onLiveSession={setSession} />;
   }, [loading, screen, pendingName, needsEmailConfirmation, mode, role, profile, profileError]);
 

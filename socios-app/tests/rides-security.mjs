@@ -8,6 +8,7 @@ const db = new PGlite();
 const ids = Object.fromEntries(['admin','organizer','other','member','outsider','pending'].map((role, i) => [role, `00000000-0000-0000-0000-${String(i + 1).padStart(12, '0')}`]));
 await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
 create table public.profiles(id uuid primary key,name text,email text,status text,role text,created_at timestamptz default now(),updated_at timestamptz default now());
 insert into public.profiles(id,name,email,status,role) values ${Object.entries(ids).map(([key,id]) => `('${id}','${key}','${key}@example.test','${key === 'pending' ? 'pending' : 'approved'}','${['admin','organizer'].includes(key) ? key : key === 'other' ? 'organizer' : 'member'}')`).join(',')};
 grant usage on schema auth to authenticated;`);
@@ -17,9 +18,17 @@ await db.exec(migration); // Se puede repetir sin borrar datos.
 const deleteMigration = await readFile(new URL('../supabase/004_admin_delete_rides.sql', import.meta.url), 'utf8');
 await db.exec(deleteMigration);
 await db.exec(deleteMigration); // También es idempotente.
-async function asUser(user, query) {
+const mfaMigration = await readFile(new URL('../supabase/migrations/20261224203144_enforce_admin_mfa.sql', import.meta.url), 'utf8');
+await db.exec(`create table public.club_push_subscriptions(user_id uuid);
+alter table public.club_push_subscriptions enable row level security;
+grant select,insert on public.club_push_subscriptions to authenticated;
+create policy push_own on public.club_push_subscriptions to authenticated using (user_id=auth.uid());`);
+await db.exec(mfaMigration);
+await db.exec(mfaMigration);
+async function asUser(user, query, aal = user === 'admin' ? 'aal2' : 'aal1') {
   await db.exec('reset role');
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [ids[user] || '']);
+  await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify(aal ? {aal} : {})]);
   await db.exec(`set role ${['anon','service_role'].includes(user) ? user : 'authenticated'}`);
   return db.query(query);
 }
@@ -30,6 +39,8 @@ async function denied(user, query) {
 async function rows(user, query, expected) {
   const r = await asUser(user, query); assert.equal(r.rows.length, expected); checks++; return r.rows;
 }
+await rows('admin', `insert into public.club_push_subscriptions values ('${ids.admin}') returning user_id`, 1);
+await rows('member', `insert into public.club_push_subscriptions values ('${ids.member}') returning user_id`, 1);
 const createRide = `insert into public.club_rides(organizer_id,title,starts_at,meeting_point) values ('${ids.organizer}','Ruta de prueba',now()+interval '3 days','Parque') returning id`;
 const [ride] = await rows('organizer', createRide, 1);
 await denied('member', createRide);
@@ -40,6 +51,16 @@ await rows('member','select * from public.club_rides',1);
 await rows('pending','select * from public.club_rides',0);
 await rows('member','select * from public.profiles',1);
 await rows('admin','select * from public.profiles',6);
+for (const aal of ['aal1', null]) {
+  assert.equal((await asUser('admin', 'select * from public.profiles', aal)).rows.length, 1);
+  assert.equal((await asUser('admin', 'select * from public.club_rides', aal)).rows.length, 0);
+  assert.equal((await asUser('admin', `update public.profiles set role='admin' where id='${ids.member}' returning id`, aal)).rows.length, 0);
+  assert.equal((await asUser('admin', `update public.club_rides set title='Sin segundo factor' where id='${ride.id}' returning id`, aal)).rows.length, 0);
+  await assert.rejects(() => asUser('admin', `insert into public.club_rides(organizer_id,title,starts_at,meeting_point) values ('${ids.admin}','Sin segundo factor',now()+interval '3 days','Parque')`, aal));
+  await assert.rejects(() => asUser('admin', `insert into public.club_push_subscriptions values ('${ids.admin}')`, aal));
+  checks += 6;
+}
+
 await rows('member',`update public.profiles set role='admin',status='approved' where id='${ids.member}' returning id`,0);
 await rows('pending',`update public.profiles set status='approved' where id='${ids.pending}' returning id`,0);
 await denied('member',`insert into public.profiles(id,name,role) values(gen_random_uuid(),'Intruso','admin')`);

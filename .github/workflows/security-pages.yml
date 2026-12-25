@@ -1,0 +1,18 @@
+name: Verify page security policies
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', 'salir/index.html', 'gestion-master/index.html', 'socios/index.html', 'tools/build-security.mjs', '.github/workflows/security-pages.yml']
+  pull_request:
+    paths: ['*.html', 'salir/index.html', 'gestion-master/index.html', 'socios/index.html', 'tools/build-security.mjs', '.github/workflows/security-pages.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/build-security.mjs --check

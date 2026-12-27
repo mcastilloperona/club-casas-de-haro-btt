@@ -1,5 +1,24 @@
 [
   {
+    "id": "salida-2026-12-27",
+    "published": true,
+    "title": "Una mañana de invierno sobre dos ruedas",
+    "date": "2026-12-27",
+    "published_date": "2026-12-27",
+    "category": "salida",
+    "summary": "Ruta de 41 kilómetros desde Casas de Haro, pasando por Vara de Rey, en una mañana de invierno compartida entre compañeros.",
+    "body": "Este domingo 27 de diciembre hemos vuelto a coger las bicis para disfrutar de una ruta de 41 kilómetros desde Casas de Haro, pasando por Vara de Rey.\n\nBien abrigados y con los paisajes de La Mancha como telón de fondo, hemos compartido una de esas mañanas que nos recuerdan por qué nos gusta tanto este deporte: por los caminos, el aire libre y, sobre todo, la compañía.\n\n¡Seguimos sumando kilómetros juntos!",
+    "image": "assets/salida-2026-12-27-grupo.jpg",
+    "image_alt": "Cuatro ciclistas del club abrigados con el paisaje manchego al fondo",
+    "gallery": [
+      {
+        "image": "assets/salida-2026-12-27-bici.jpg",
+        "alt": "Bicicleta de montaña junto a un muro de piedra durante la salida",
+        "caption": "Un detalle de la ruta del 27 de diciembre."
+      }
+    ]
+  },
+  {
     "id": "navidad-2026",
     "published": true,
     "title": "¡Feliz Navidad, familia ciclista!",

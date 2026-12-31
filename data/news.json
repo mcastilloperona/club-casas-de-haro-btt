@@ -1,5 +1,17 @@
 [
   {
+    "id": "san-silvestre-2026",
+    "published": true,
+    "title": "Despidiendo el año a golpe de zapatilla",
+    "date": "2026-12-31",
+    "published_date": "2026-12-31",
+    "category": "general",
+    "summary": "Despedimos el año celebrando las San Silvestres y los últimos kilómetros de 2026, corriendo o sobre dos ruedas.",
+    "body": "Hoy, las San Silvestres llenan de deporte las calles de pueblos y ciudades de toda España. Una bonita tradición para despedir el año haciendo lo que más nos gusta: disfrutar del deporte.\n\nDesde Casas de Haro BTT, deseamos una gran jornada a todos los que hoy salen a sumar sus últimos kilómetros de 2026, ya sea corriendo o sobre dos ruedas.\n\n¡Nos vemos en 2027, con nuevos retos y muchos kilómetros por delante!",
+    "image": "assets/san-silvestre-2026.png",
+    "image_alt": "Zapatillas de running sobre pavimento, con el texto Los últimos kilómetros de 2026"
+  },
+  {
     "id": "salida-2026-12-27",
     "published": true,
     "title": "Una mañana de invierno sobre dos ruedas",
